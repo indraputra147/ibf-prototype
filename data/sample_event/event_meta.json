@@ -1,0 +1,17 @@
+{
+  "event_id": "SIKLON-SENYAR-2025-11",
+  "event_name": "Siklon Tropis Senyar – Banjir Citarum Hulu",
+  "date_start": "2025-11-22T06:00:00+07:00",
+  "date_forecast": "2025-11-22T00:00:00+07:00",
+  "lead_time_hours": 24,
+  "total_rainfall_mm": 185,
+  "peak_rainfall_mm_hr": 42,
+  "affected_villages": 12,
+  "affected_population_est": 34500,
+  "alert_summary": {
+    "AWAS": 3,
+    "SIAGA": 5,
+    "WASPADA": 4
+  },
+  "source_note": "Data sampel sintetis untuk demo prototipe."
+}

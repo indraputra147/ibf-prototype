@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBF Flood EWS – Prototipe Riset BRIN</title>
+
+  <!-- Leaflet CSS (CDN Ringan ~40 KB) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+
+  <!-- ========== TOP NAVIGATION BAR ========== -->
+  <header id="header">
+    <div class="header-brand">
+      <div class="brand-logo">🌊</div>
+      <div>
+        <div class="brand-title">IBF FLOOD EWS</div>
+        <div class="brand-tag">Prototipe Riset BRIN &bull; Impact-Based Forecasting</div>
+      </div>
+    </div>
+
+    <!-- 3 Main Nav Tabs -->
+    <nav class="nav-tabs">
+      <button id="nav-btn-home" class="nav-tab active" onclick="switchNav('home')">
+        <span class="nav-icon">🌧️</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button id="nav-btn-past" class="nav-tab" onclick="switchNav('past')">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Analysis Past Flood</span>
+      </button>
+      <button id="nav-btn-about" class="nav-tab" onclick="switchNav('about')">
+        <span class="nav-icon">ℹ️</span>
+        <span class="nav-label">Tentang</span>
+      </button>
+    </nav>
+
+    <div class="header-status">
+      <button id="theme-toggle-btn" class="theme-toggle-btn" onclick="toggleMapTheme()" title="Ganti Tema Latar Peta (Hitam/Putih)">
+        <span id="theme-toggle-icon">🌙</span>
+        <span id="theme-toggle-text">Dark (#0b0f17)</span>
+      </button>
+      <span class="badge-research">PROTOTIPE RISET</span>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       VIEW 1: HOME (KONDISI TERKINI CURAH HUJAN INDONESIA)
+       ======================================================== -->
+  <main id="view-home" class="app-view active">
+    <!-- Sub-header bar -->
+    <div class="view-subbar">
+      <div class="subbar-left">
+        <h2>Monitoring Satelit Curah Hujan Terkini – Indonesia</h2>
+        <span class="subbar-source" id="home-data-source">Sumber: JAXA GSMaP / NASA GPM (Resolusi 0.1° / ~11 km)</span>
+      </div>
+      <div class="subbar-right">
+        <span id="home-timestamp" class="subbar-badge">Memperbarui data...</span>
+        <button class="btn-refresh" onclick="loadCurrentRainfallData()">🔄 Refresh Data</button>
+      </div>
+    </div>
+
+    <div class="home-layout">
+      <!-- Peta Curah Hujan Indonesia -->
+      <div class="home-map-container">
+        <div id="home-map"></div>
+
+        <!-- Legenda Curah Hujan -->
+        <div class="rainfall-legend">
+          <div class="legend-header">Intensitas Hujan (mm/jam)</div>
+          <div class="legend-scale-bar"></div>
+          <div class="legend-items" id="home-legend-items">
+            <!-- Dynamic legend items -->
+          </div>
+          <div class="legend-threshold-box">
+            <span class="dot dot-extreme"></span>
+            <strong>Garis Merah / Kotak:</strong> Zona Melebihi Ambang Batas Historis P99 (Potensi Bahaya Hidrometeorologi Tinggi)
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Ringkasan Curah Hujan & Zona Berisiko -->
+      <div class="home-side-panel">
+        <div class="panel-card">
+          <div class="card-heading">Status Bahaya Hujan Nasional</div>
+          <div id="home-status-banner" class="status-alert-box alert-warning">
+            <div class="status-title" id="home-national-status">WASPADA AKTIVITAS HUJAN</div>
+            <p id="home-national-desc">Memuat analisis satelit...</p>
+          </div>
+
+          <div class="stats-mini-grid">
+            <div class="mini-stat">
+              <span class="stat-lbl">Intensitas Maks</span>
+              <span class="stat-val highlight" id="home-max-rain">—</span>
+            </div>
+            <div class="mini-stat">
+              <span class="stat-lbl">Lokasi Tertinggi</span>
+              <span class="stat-val" id="home-max-loc">—</span>
+            </div>
+            <div class="mini-stat">
+              <span class="stat-lbl">Rata-rata Nasional</span>
+              <span class="stat-val" id="home-avg-rain">—</span>
+            </div>
+            <div class="mini-stat">
+              <span class="stat-lbl">Zona Intensif</span>
+              <span class="stat-val" id="home-zones-count">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card flex-grow">
+          <div class="card-heading">Zona Pemantauan Aktif (DAS Kritis)</div>
+          <div class="zone-list-container" id="home-zone-list">
+            <!-- Dynamic Zone Cards -->
+            <div class="loading-placeholder">Memuat data zona...</div>
+          </div>
+        </div>
+
+        <div class="home-action-footer">
+          <button class="btn-full-action" onclick="switchNav('past')">
+            🔍 Buka Analisis Dampak Banjir (Analysis Past Flood) &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================
+       VIEW 2: ANALYSIS PAST FLOOD (REKAM & ANALISIS BANJIR)
+       ======================================================== -->
+  <main id="view-past-flood" class="app-view">
+
+    <!-- Sub-header: Selector & Status -->
+    <div class="view-subbar past-subbar">
+      <div class="subbar-left event-picker-row">
+        <span class="lbl-picker">Pilih Kejadian Banjir:</span>
+        <select id="event-select" onchange="onEventChange()">
+          <option value="citarum_hulu_sample">Simulasi Hujan Ekstrem DAS Citarum Hulu</option>
+          <option value="senyar_nov2025_sample">Siklon Tropis Senyar Nov 2025</option>
+        </select>
+        <span id="past-event-date" class="badge-sub">Tanggal: —</span>
+      </div>
+
+      <div class="subbar-right">
+        <span id="lead-time-badge" class="badge-blue">Lead Time: — jam</span>
+        <button id="btn-download" class="btn-download-top" onclick="downloadReport()">
+          📄 Unduh Laporan PDF (BPBD)
+        </button>
+      </div>
+    </div>
+
+    <!-- Pipeline status bar -->
+    <div id="pipeline-status-bar" class="pipeline-status-bar status-idle">
+      <div class="status-left">
+        <span class="status-indicator-dot"></span>
+        <span id="pipeline-status-text">Status Pipeline: Idle</span>
+        <span id="pipeline-step-text" class="status-step-pill"></span>
+      </div>
+      <div class="status-center">
+        <div class="progress-bar-container">
+          <div id="pipeline-progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+        <span id="pipeline-pct-text" class="progress-pct">0%</span>
+      </div>
+      <div class="status-right">
+        <button id="btn-run-pipeline" class="btn-sm btn-accent" onclick="triggerPipelineRun()">
+          ⚡ Jalankan Pipeline
+        </button>
+        <button id="btn-toggle-logs" class="btn-sm btn-subtle" onclick="toggleLogs()">
+          Log
+        </button>
+      </div>
+    </div>
+
+    <!-- Pipeline Log Drawer -->
+    <div id="pipeline-log-drawer" class="log-drawer hidden">
+      <div class="log-drawer-header">
+        <span>Log Eksekusi Pipeline (01-06)</span>
+        <button class="btn-close" onclick="toggleLogs()">✕</button>
+      </div>
+      <pre id="pipeline-logs-content">Menunggu instruksi...</pre>
+    </div>
+
+    <!-- Main 2-column Analysis Layout -->
+    <div class="past-layout">
+      <!-- Peta Genangan & Desa Terdampak -->
+      <div class="past-map-container">
+        <div id="past-map"></div>
+
+        <!-- Legend Alert Tier -->
+        <div id="past-legend" class="past-legend">
+          <div class="legend-title">Tingkat Bahaya Genangan</div>
+          <div class="legend-item"><span class="dot dot-awas"></span> AWAS (&ge; 1.0 m)</div>
+          <div class="legend-item"><span class="dot dot-siaga"></span> SIAGA (0.5 – 1.0 m)</div>
+          <div class="legend-item"><span class="dot dot-waspada"></span> WASPADA (0.1 – 0.5 m)</div>
+          <div class="legend-divider"></div>
+          <div class="legend-hint">Klik poligon desa untuk detail dampak</div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Cards, Metrics & Table -->
+      <div class="past-side-panel">
+
+        <!-- Alert Cards -->
+        <section class="past-section">
+          <div class="section-title">Distribusi Alert Tier</div>
+          <div class="card-row">
+            <div class="card card-awas" onclick="filterTableByTier(3)">
+              <div class="card-value" id="cnt-awas">0</div>
+              <div class="card-label">AWAS</div>
+              <div class="card-sublabel">Evakuasi Segera</div>
+            </div>
+            <div class="card card-siaga" onclick="filterTableByTier(2)">
+              <div class="card-value" id="cnt-siaga">0</div>
+              <div class="card-label">SIAGA</div>
+              <div class="card-sublabel">Siaga Darurat</div>
+            </div>
+            <div class="card card-waspada" onclick="filterTableByTier(1)">
+              <div class="card-value" id="cnt-waspada">0</div>
+              <div class="card-label">WASPADA</div>
+              <div class="card-sublabel">Monitoring Aktif</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Key Metrics Grid -->
+        <section class="past-section">
+          <div class="section-title">Ringkasan Estimasi Dampak</div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="m-label">Desa Terdampak</span>
+              <span class="m-val" id="m-villages">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="m-label">Warga Terpapar</span>
+              <span class="m-val" id="m-pop">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="m-label">Jalan Terendam</span>
+              <span class="m-val" id="m-roads">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="m-label">Curah Hujan Total</span>
+              <span class="m-val" id="m-rainfall">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="m-label">Puncak Intensitas</span>
+              <span class="m-val" id="m-peak">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="m-label">Lead Time</span>
+              <span class="m-val highlight" id="m-lead">—</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Village Table -->
+        <section class="past-section flex-grow">
+          <div class="table-header-row">
+            <div class="section-title">Rekap Desa Terdampak</div>
+            <div class="table-actions">
+              <button id="btn-filter-all" class="btn-xs active" onclick="filterTableByTier(0)">Semua</button>
+              <button id="btn-filter-awas" class="btn-xs" onclick="filterTableByTier(3)">AWAS</button>
+              <button id="btn-filter-siaga" class="btn-xs" onclick="filterTableByTier(2)">SIAGA</button>
+              <button id="btn-filter-waspada" class="btn-xs" onclick="filterTableByTier(1)">WASPADA</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table id="village-table">
+              <thead>
+                <tr>
+                  <th>Desa</th>
+                  <th>Kecamatan</th>
+                  <th>Alert</th>
+                  <th>Kedalaman</th>
+                  <th>Populasi</th>
+                  <th>Jalan (km)</th>
+                  <th>Lead</th>
+                  <th>Aksi Rekomendasi</th>
+                </tr>
+              </thead>
+              <tbody id="village-tbody">
+                <tr><td colspan="8" class="text-center">Memuat data desa...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================
+       VIEW 3: TENTANG (PROTOTIPE RISET BRIN EWS IBF)
+       ======================================================== -->
+  <main id="view-about" class="app-view">
+    <div class="about-container">
+      <div class="about-hero">
+        <div class="hero-badge">BADAN RISET DAN INOVASI NASIONAL (BRIN)</div>
+        <h1>Prototipe Riset Early Warning System Banjir Berbasis Dampak (IBF)</h1>
+        <p class="hero-desc">
+          Transformasi sistem peringatan dini banjir konvensional dari <em>"What the weather will be"</em> (informasi fisik cuaca)
+          menuju <strong><em>"What the weather will do"</em></strong> (prakiraan dampak konkret terhadap penduduk dan infrastruktur).
+        </p>
+      </div>
+
+      <!-- 4 Pillars Section -->
+      <section class="about-section">
+        <h2 class="about-title">Alur Metodologi 4 Pilar IBF</h2>
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <div class="pillar-num">01</div>
+            <h3>Hazard (Bahaya Hidrometeorologi)</h3>
+            <p>
+              Integrasi curah hujan satelit beresolusi temporal tinggi (JAXA GSMaP & NASA GPM)
+              yang diakuisisi otomatis via Google Earth Engine, dipadukan dengan perhitungan ambang batas persentil ke-99 (P99)
+              dari arsip historis.
+            </p>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-num">02</div>
+            <h3>Inundation Modeling (Model Genangan RRI)</h3>
+            <p>
+              Prapemrosesan DEM SRTM 30 m (pit removal, sink-fill, D8 flow routing) untuk menggerakkan model hidrologi numerik
+              <strong>Rainfall-Runoff-Inundation (RRI)</strong> yang dioptimasi agar hemat memori (&le; 4 GB RAM).
+            </p>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-num">03</div>
+            <h3>Exposure & Vulnerability (Keterpaparan)</h3>
+            <p>
+              Overlay spasial resolusi mikro antara genangan banjir dengan populasi (WorldPop),
+              jaringan infrastruktur jalan (OpenStreetMap), serta poligon batas administrasi desa BPS di DAS Citarum Hulu.
+            </p>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-num">04</div>
+            <h3>Impact & Early Action (Aksi Dini)</h3>
+            <p>
+              Estimasi <em>lead time</em> (waktu jeda evakuasi dari puncak hujan hingga genangan tiba),
+              klasifikasi tingkatan alert (WASPADA, SIAGA, AWAS), dan penyusunan rekomendasi aksi operasional untuk BPBD.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Technical Architecture -->
+      <section class="about-section">
+        <h2 class="about-title">Arsitektur Pipeline Sistem</h2>
+        <div class="pipeline-flow-diagram">
+          <div class="flow-step">
+            <span class="step-badge">Step 01</span>
+            <strong>GEE GSMaP</strong>
+            <span>Hujan Satelit & P99</span>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <span class="step-badge">Step 02</span>
+            <strong>DEM Preprocess</strong>
+            <span>UTM 48S & Pit Removal</span>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <span class="step-badge">Step 03</span>
+            <strong>RRI Simulation</strong>
+            <span>Model Routing 2D</span>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <span class="step-badge">Step 04</span>
+            <strong>SAR Validation</strong>
+            <span>Sentinel-1 Verification</span>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <span class="step-badge">Step 05</span>
+            <strong>Impact Overlay</strong>
+            <span>Populasi, Jalan & Lead</span>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <span class="step-badge">Step 06</span>
+            <strong>Report PDF</strong>
+            <span>Laporan Resmi BPBD</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Disclaimer & Context -->
+      <div class="about-disclaimer-box">
+        <h3>⚠️ Catatan Status Prototipe Penelitian</h3>
+        <p>
+          Aplikasi dan sistem ini merupakan <strong>prototipe riset ilmiah yang dikembangkan dalam kerangka penelitian BRIN</strong>
+          untuk pengujian konsep Early Warning System (EWS) hidrometeorologi. Data, simulasi, dan prediksi yang disajikan
+          bersifat indikatif untuk keperluan riset dan verifikasi metodologi, bukan merupakan rilis operasional komersial resmi.
+          Untuk penetapan status darurat bencana resmi, selalu rujuk informasi dan arahan dari BMKG dan BNPB / BPBD setempat.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Leaflet JS (CDN) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- App JS -->
+  <script src="/static/app.js"></script>
+</body>
+</html>

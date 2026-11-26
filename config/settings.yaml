@@ -1,0 +1,67 @@
+# ============================================================
+# IBF Prototype – Impact-Based Forecasting (Banjir Indonesia)
+# Config v0.1  |  Citarum Hulu & Siklon Senyar Nov 2025
+# ============================================================
+
+project:
+  name: "IBF Flood Prototype – Indonesia"
+  version: "0.1.0"
+  description: >
+    Prototipe Impact-Based Forecasting untuk banjir
+    di DAS Citarum Hulu dan dampak Siklon Senyar Nov 2025.
+
+area_of_interest:
+  name: "Citarum Hulu"
+  bbox: [107.45, -7.15, 107.85, -6.75]   # [west, south, east, north]
+  epsg: 4326
+
+data_sources:
+  rainfall_forecast:
+    provider: "GEE / GPM IMERG"
+    temporal_res: "30min"
+    spatial_res: "0.1deg"
+  dem:
+    provider: "GEE / SRTM 30m"
+  land_cover:
+    provider: "GEE / ESA WorldCover 10m"
+  population:
+    provider: "WorldPop 100m"
+  admin_boundary:
+    provider: "BPS / Geoportal BIG"
+    level: "desa"
+
+alert_tiers:
+  - tier: 1
+    label: "WASPADA"
+    color: "#FFC107"
+    min_depth_m: 0.1
+    max_depth_m: 0.5
+  - tier: 2
+    label: "SIAGA"
+    color: "#FF9800"
+    min_depth_m: 0.5
+    max_depth_m: 1.0
+  - tier: 3
+    label: "AWAS"
+    color: "#F44336"
+    min_depth_m: 1.0
+    max_depth_m: null
+
+lead_time:
+  unit: "hours"
+  intervals: [6, 12, 24, 48, 72]
+
+backend:
+  host: "0.0.0.0"
+  port: 8000
+  reload: true
+
+frontend:
+  map_center: [-6.95, 107.65]
+  map_zoom: 11
+  tile_url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+
+paths:
+  sample_event: "data/sample_event"
+  output: "output/"
+  reports: "output/reports/"

@@ -1,0 +1,18 @@
+{
+  "event_id": "citarum_hulu_sample",
+  "event_name": "Simulasi Hujan Ekstrem DAS Citarum Hulu",
+  "date_start": "2025-11-20T08:00:00+07:00",
+  "date_forecast": "2025-11-20T00:00:00+07:00",
+  "lead_time_hours": 12,
+  "total_rainfall_mm": 145,
+  "peak_rainfall_mm_hr": 38,
+  "affected_villages": 8,
+  "affected_population_est": 21300,
+  "affected_roads_km": 9.4,
+  "alert_summary": {
+    "AWAS": 2,
+    "SIAGA": 4,
+    "WASPADA": 2
+  },
+  "source_note": "Data simulasi curah hujan intensif wilayah Baleendah dan Dayeuhkolot."
+}

@@ -1,0 +1,23 @@
+{
+  "event_id": "SIKLON-SENYAR-2025-11",
+  "pipeline_step": "04_sar_validate",
+  "reference_source": "none (no model depth)",
+  "depth_threshold_m": 0.05,
+  "backscatter_threshold_db": -15,
+  "contingency": {
+    "hits": 0,
+    "misses": 0,
+    "false_alarms": 0,
+    "correct_negatives": 0
+  },
+  "metrics": {
+    "POD": 0.0,
+    "FAR": 0.0,
+    "CSI": 0.0,
+    "F1": 0.0,
+    "Bias": 0.0,
+    "Precision": 0.0
+  },
+  "total_valid_pixels": 0,
+  "timestamp": "2026-11-25T08:10:36.606430+00:00"
+}

@@ -1,0 +1,122 @@
+{
+  "timestamp": "2026-11-25T15:00:00+07:00",
+  "source": "JAXA GSMaP (Global Satellite Mapping of Precipitation) / NASA GPM IMERG",
+  "satellite_product": "GSMaP_NRT v8.0 (Near Real-Time)",
+  "resolution": "0.1 x 0.1 degree (~11 km)",
+  "coverage": "Indonesia (94.0°E - 141.5°E, 6.5°N - 11.5°S)",
+  "national_summary": {
+    "status": "WASPADA_HUJAN_LEBAT",
+    "status_description": "Aktivitas konvektif sedang hingga tinggi terpantau di sepanjang Jawa Barat, pesisir barat Sumatra, dan Kalimantan Barat.",
+    "max_intensity_mm_hr": 48.5,
+    "max_intensity_location": "DAS Citarum & Bandung Raya, Jawa Barat",
+    "average_rainfall_mm_hr": 8.4,
+    "high_rainfall_zones_count": 5
+  },
+  "intensity_legend": [
+    { "category": "Berawan / Hujan Sangat Ringan", "range_mm_hr": "< 1.0", "color": "#94a3b8" },
+    { "category": "Hujan Ringan", "range_mm_hr": "1.0 - 5.0", "color": "#60a5fa" },
+    { "category": "Hujan Sedang", "range_mm_hr": "5.0 - 20.0", "color": "#3b82f6" },
+    { "category": "Hujan Lebat", "range_mm_hr": "20.0 - 50.0", "color": "#f59e0b" },
+    { "category": "Hujan Sangat Lebat / Ekstrem (P99 Exceedance)", "range_mm_hr": "> 50.0", "color": "#ef4444" }
+  ],
+  "monitoring_zones": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "zone_id": "ZONE_CITARUM_HULU",
+          "name": "DAS Citarum Hulu (Bandung Raya)",
+          "province": "Jawa Barat",
+          "current_rainfall_mm_hr": 48.5,
+          "category": "Hujan Lebat",
+          "p99_threshold_mm_hr": 40.2,
+          "is_p99_exceeded": true,
+          "trend_3h": "Meningkat (+12 mm/j)",
+          "status": "BAHAYA_GENANGAN",
+          "recommendation": "Aktifkan pemantauan TMA Sungai Citarum di Dayeuhkolot & Majalaya"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [[[107.45, -7.15], [107.85, -7.15], [107.85, -6.75], [107.45, -6.75], [107.45, -7.15]]]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "zone_id": "ZONE_JABODETABEK",
+          "name": "DAS Ciliwung - Cisadane (Bogor-Jakarta)",
+          "province": "Jawa Barat / DKI Jakarta",
+          "current_rainfall_mm_hr": 28.0,
+          "category": "Hujan Lebat",
+          "p99_threshold_mm_hr": 42.0,
+          "is_p99_exceeded": false,
+          "trend_3h": "Stabil",
+          "status": "SIAGA",
+          "recommendation": "Monitoring pintu air Katulampa dan Depok"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [[[106.65, -6.75], [107.05, -6.75], [107.05, -6.15], [106.65, -6.15], [106.65, -6.75]]]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "zone_id": "ZONE_SUMATRA_BARAT",
+          "name": "Pesisir Barat Sumatra (Padang - Pariaman)",
+          "province": "Sumatera Barat",
+          "current_rainfall_mm_hr": 34.5,
+          "category": "Hujan Lebat",
+          "p99_threshold_mm_hr": 45.0,
+          "is_p99_exceeded": false,
+          "trend_3h": "Meningkat",
+          "status": "SIAGA",
+          "recommendation": "Waspada potensi banjir bandang di kaki lereng Bukit Barisan"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [[[100.10, -1.10], [100.60, -1.10], [100.60, -0.60], [100.10, -0.60], [100.10, -1.10]]]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "zone_id": "ZONE_KALBAR_KAPUAS",
+          "name": "DAS Kapuas Bagian Hilir",
+          "province": "Kalimantan Barat",
+          "current_rainfall_mm_hr": 22.1,
+          "category": "Hujan Sedang-Lebat",
+          "p99_threshold_mm_hr": 38.5,
+          "is_p99_exceeded": false,
+          "trend_3h": "Menurun",
+          "status": "WASPADA",
+          "recommendation": "Pantau genangan air pasang surut muara sungai"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [[[109.10, -0.30], [109.80, -0.30], [109.80, 0.40], [109.10, 0.40], [109.10, -0.30]]]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "zone_id": "ZONE_SULSEL_JENEBERANG",
+          "name": "DAS Jeneberang - Maros",
+          "province": "Sulawesi Selatan",
+          "current_rainfall_mm_hr": 14.8,
+          "category": "Hujan Sedang",
+          "p99_threshold_mm_hr": 36.0,
+          "is_p99_exceeded": false,
+          "trend_3h": "Stabil",
+          "status": "WASPADA",
+          "recommendation": "Pemantauan rutin elevasi Bendungan Bili-Bili"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [[[119.30, -5.40], [119.80, -5.40], [119.80, -4.90], [119.30, -4.90], [119.30, -5.40]]]
+        }
+      }
+    ]
+  }
+}

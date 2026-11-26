@@ -1,0 +1,13 @@
+{
+  "event_id": "senyar_nov2025_sample",
+  "pipeline_step": "05_impact_overlay",
+  "total_villages_affected": 12,
+  "alert_summary": {
+    "AWAS": 3,
+    "SIAGA": 5,
+    "WASPADA": 4
+  },
+  "total_pop_exposed": 34500,
+  "total_road_flooded_km": 0.0,
+  "timestamp": "2026-11-25T08:24:33.713336+00:00"
+}

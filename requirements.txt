@@ -1,0 +1,10 @@
+# IBF Prototype – Dependensi minimal
+# Instal manual: pip install -r requirements.txt
+# Total download ~15 MB, hemat RAM
+
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+pyyaml==6.0.2
+
+# Opsional – untuk generate PDF report (step 06)
+# fpdf2==2.8.2

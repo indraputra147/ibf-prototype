@@ -1,0 +1,11 @@
+{
+  "event_id": "SIKLON-SENYAR-2025-11",
+  "pipeline_step": "03_rri_runner",
+  "rri_return_code": 0,
+  "n_rain_ascii": 1,
+  "n_depth_output": 0,
+  "timestep_s": 60,
+  "manning_channel": 0.03,
+  "manning_floodplain": 0.1,
+  "timestamp": "2026-11-25T08:10:42.032914+00:00"
+}

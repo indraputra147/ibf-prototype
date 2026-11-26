@@ -1,0 +1,33 @@
+# Python & virtual environment
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+*.ipynb_checkpoints/
+
+# Data geospasial besar & output simulasi RRI
+data/raw/
+data/processed/
+data/outputs/
+data/DEM/
+data/DAS_Citarum/
+*.tif
+*.tiff
+*.nc
+*.hdf5
+*.h5
+*.zip
+*.tar.gz
+*.pdf
+
+# Binary & folder kerja RRI (kecuali jika memang ingin disertakan)
+RRI-CUI/
+*.out
+*.log
+
+# File sistem & editor
+.DS_Store
+Thumbs.db
+.env
